@@ -27,7 +27,24 @@
 
 #include "init_tegra.h"
 
+#include <android-base/properties.h>
+
 #include <map>
+
+//	  id      dpi
+static const std::map<std::string, uint16_t> panel_dpi = {
+	{ "f20",  186 }, // INN 6.2
+	{ "f30",  186 }, // AUO 6.2
+	{ "10",   186 }, // JDI 6.2
+	{ "1020", 192 }, // INN 5.5
+	{ "1030", 192 }, // AUO 5.5
+	{ "1040", 192 }, // SHP 5.5
+	{ "10e1", 288 }, // RR Super5 OLED FHD
+	{ "2050", 186 }, // SAM 7.0
+	{ "f83",  186 }, // Clone 6.2
+	{ "b3",   192 }, // Clone 5.5
+	{ "0",    192 }, // Clone 5.5
+};
 
 void vendor_load_properties()
 {
@@ -39,6 +56,11 @@ void vendor_load_properties()
         { "nx",     "vali",   "nx",      "Switch Lite",   0x4C49, 2,  27, 192 },
         { "nx",     "fric",   "nx",      "Switch OLED",   0x4947, 3,  27, 186 }
     };
+
+	if (auto search = panel_dpi.find(android::base::GetProperty("ro.boot.panel_id", ""));
+	    search != panel_dpi.end())
+		for (auto &device : devices)
+			device.dpi = search->second;
 
 	tegra_init ti(devices);
 

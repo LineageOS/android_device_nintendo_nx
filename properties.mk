@@ -30,6 +30,10 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.config.low_ram=1 \
     ro.config.force_multi_window=1
 
+# Vold
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.vold.untrusted_fsck_timeout=180
+
 # USB configfs
 PRODUCT_PROPERTY_OVERRIDES += \
 	ro.vendor.nv.usb.pid.adb=2000 \

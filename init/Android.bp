@@ -33,7 +33,7 @@ cc_library_static {
     include_dirs: [
         "device/nvidia/tegra-common/init",
     ],
-    static_libs: ["libbase"],
+    whole_static_libs: ["libbase"],
     srcs: [
         "init_nx.cpp",
     ],

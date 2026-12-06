@@ -27,7 +27,7 @@
 
 #include "init_tegra.h"
 
-#include <android-base/properties.h>
+#include <sys/system_properties.h>
 
 #include <map>
 
@@ -57,8 +57,10 @@ void vendor_load_properties()
         { "nx",     "fric",   "nx",      "Switch OLED",   0x4947, 3,  27, 186 }
     };
 
-	if (auto search = panel_dpi.find(android::base::GetProperty("ro.boot.panel_id", ""));
-	    search != panel_dpi.end())
+	char panel_id[PROP_VALUE_MAX] = "";
+	__system_property_get("ro.boot.panel_id", panel_id);
+
+	if (auto search = panel_dpi.find(panel_id); search != panel_dpi.end())
 		for (auto &device : devices)
 			device.dpi = search->second;
 

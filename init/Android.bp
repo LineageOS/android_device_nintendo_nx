@@ -19,7 +19,6 @@ cc_library_static {
     recovery_available: true,
     include_dirs: [
         "device/nvidia/tegra-common/init",
-        "system/libbase/include",
     ],
     whole_static_libs: ["libinit_tegra"],
     srcs: [
@@ -33,7 +32,6 @@ cc_library_static {
     include_dirs: [
         "device/nvidia/tegra-common/init",
     ],
-    shared_libs: ["libbase"],
     srcs: [
         "init_nx.cpp",
     ],

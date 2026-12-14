@@ -406,6 +406,7 @@ public class DisplaySettingsPrefsCommon {
             return;
         }
 
+        int order = 10;
         for (int i = HwcSvcDisplay.HWC_SVC_DISPLAY_PANEL; i <= HwcSvcDisplay.HWC_SVC_DISPLAY_HDMI2; i++) {
             PreferenceCategory category = new PreferenceCategory(
                     preferenceScreen.getContext());
@@ -413,6 +414,7 @@ public class DisplaySettingsPrefsCommon {
             if (!initializeDisplayCategory(category, i))
                 continue;
 
+            category.setOrder(order++);
             preferenceScreen.addPreference(category);
             populateDisplayCategory(category, i);
 

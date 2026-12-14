@@ -17,9 +17,11 @@
 package org.lineageos.settings.device;
 
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.hardware.power.IPower;
 import android.hardware.power.Mode;
 import android.os.RemoteException;
@@ -41,6 +43,20 @@ public class BootCompletedReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        // WAR: hide leanback activity on atv so we don't see double on mobile-supporting
+        // launchers
+        PackageManager pm = context.getPackageManager();
+        if (pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
+            ComponentName component = new ComponentName(context, DisplaySettingsActivity.class);
+            if (pm.getComponentEnabledSetting(component)
+                    != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+                pm.setComponentEnabledSetting(
+                        component,
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP);
+            }
+        }
+
         if (SystemProperties.get("ro.product.device", "").equals("nx") &&
             !SystemProperties.get("ro.boot.hardware.sku", "").equals("vali")) {
             context.startService(new Intent(context, DockService.class));

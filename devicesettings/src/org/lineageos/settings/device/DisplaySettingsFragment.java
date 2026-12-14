@@ -61,11 +61,7 @@ public class DisplaySettingsFragment extends PreferenceFragmentCompat
         commonPrefs = new DisplaySettingsPrefsCommon(this, mDisplayService, sku);
 
         commonPrefs.createPerfSettings();
-
-        if (!sku.equals("vali")) {
-            commonPrefs.createDisplaySettings(preferenceScreen);
-        }
-
+        commonPrefs.createDisplaySettings(preferenceScreen);
         commonPrefs.createJoyConSettings(preferenceScreen);
     }
 

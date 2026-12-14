@@ -401,6 +401,18 @@ public class DisplaySettingsPrefsCommon {
     }
 
     public void createDisplaySettings(PreferenceScreen preferenceScreen) {
+        // remove ext display stuff on lite
+        if (sku.equals("vali")) {
+            Preference extModePref = fragment.findPreference(DisplayUtils.DEFAULT_EXT_MODE_TYPE_KEY);
+            if (extModePref != null) {
+                PreferenceGroup parent = extModePref.getParent();
+                if (parent != null) {
+                    parent.removePreference(extModePref);
+                }
+            }
+            return;
+        }
+
         if (mDisplayService == null) {
             Log.e(TAG, "Display service is null! Skipping display settings creation.");
             return;

@@ -165,6 +165,10 @@ public class DisplaySettingsFragment extends PreferenceFragmentCompat
                     return;
                 }
 
+                if (display > 0) {
+                    DisplayUtils.applyDockedDisplayScaling(getContext(), currentMode);
+                }
+
                 SharedPreferences.Editor editor = sharedPrefs.edit();
                 editor.putString(key, String.valueOf(currentMode.index));
                 editor.commit();

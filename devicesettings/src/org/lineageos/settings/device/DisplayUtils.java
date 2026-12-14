@@ -17,8 +17,17 @@
 package org.lineageos.settings.device;
 
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Point;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.RemoteException;
+import android.os.ServiceManager;
+import android.os.UserHandle;
+import android.view.Display;
+import android.view.IWindowManager;
 import android.provider.Settings;
 import android.util.Log;
 
@@ -62,7 +71,66 @@ public class DisplayUtils {
         }
     }
 
-    public static void setDisplayMode(int display, INvDisplay displayService,
+    private static final Handler sHandler = new Handler(Looper.getMainLooper());
+    private static Runnable sPendingDensityStep;
+
+    public static int getDpiForHeight(int height, boolean isTv) {
+        return Math.max(120, Math.round(height * (isTv ? 320f : 280f) / 1080f));
+    }
+
+    public static void applyDockedDisplayScaling(Context context, HwcSvcDisplayMode mode) {
+        if (context == null || mode == null || mode.xres <= 0 || mode.yres <= 0) {
+            return;
+        }
+        if (sPendingDensityStep != null) {
+            sHandler.removeCallbacks(sPendingDensityStep);
+            sPendingDensityStep = null;
+        }
+        IWindowManager wm = IWindowManager.Stub.asInterface(
+                ServiceManager.getService(Context.WINDOW_SERVICE));
+        boolean isTv = context.getPackageManager().hasSystemFeature(
+                PackageManager.FEATURE_LEANBACK);
+        try {
+            wm.setForcedDisplaySize(Display.DEFAULT_DISPLAY, mode.xres, mode.yres);
+            Point actualSize = new Point();
+            wm.getBaseDisplaySize(Display.DEFAULT_DISPLAY, actualSize);
+            int effectiveHeight = actualSize.y > 0 ? actualSize.y : mode.yres;
+            int dpi = getDpiForHeight(effectiveHeight, isTv);
+            Log.i(TAG, "Applying docked scaling: requested=" + mode.xres + "x" + mode.yres
+                    + " actual=" + actualSize.x + "x" + actualSize.y + " @" + dpi + "dpi");
+            // HACK: do density update in 2 steps to WAR StatusBarIconView icon scale issues
+            wm.setForcedDisplayDensityForUser(Display.DEFAULT_DISPLAY, dpi - 1,
+                    UserHandle.USER_CURRENT);
+            sPendingDensityStep = () -> {
+                try {
+                    wm.setForcedDisplayDensityForUser(Display.DEFAULT_DISPLAY, dpi,
+                            UserHandle.USER_CURRENT);
+                } catch (RemoteException e) {
+                    Log.e(TAG, "Failed to finalize docked display density", e);
+                }
+            };
+            sHandler.postDelayed(sPendingDensityStep, 300);
+        } catch (RemoteException e) {
+            Log.e(TAG, "Failed to apply docked display scaling", e);
+        }
+    }
+
+    public static void clearDockedDisplayScaling() {
+        if (sPendingDensityStep != null) {
+            sHandler.removeCallbacks(sPendingDensityStep);
+            sPendingDensityStep = null;
+        }
+        IWindowManager wm = IWindowManager.Stub.asInterface(
+                ServiceManager.getService(Context.WINDOW_SERVICE));
+        try {
+            wm.clearForcedDisplaySize(Display.DEFAULT_DISPLAY);
+            wm.clearForcedDisplayDensityForUser(Display.DEFAULT_DISPLAY, UserHandle.USER_CURRENT);
+        } catch (RemoteException e) {
+            Log.e(TAG, "Failed to clear docked display scaling", e);
+        }
+    }
+
+    public static HwcSvcDisplayMode setDisplayMode(int display, INvDisplay displayService,
                 SharedPreferences sharedPrefs) {
         int index = 0; // default 0 for internal
 
@@ -82,13 +150,21 @@ public class DisplayUtils {
                 index = Integer.parseInt(modeString);
             }
 
+            HwcSvcDisplayMode current = displayService.getMode(display,
+                    HwcSvcModeType.HWC_SVC_MODE_TYPE_CURRENT);
+            if (current != null && current.index == index) {
+                return current;
+            }
+
             // manually set hwc mode
             displayService.modeDefaultSetIndex(display, index);
             displayService.modeDefaultCommit(display);
             displayService.modeDefaultStore(display);
             displayService.modeUpdate(display);
+            return displayService.getMode(display, HwcSvcModeType.HWC_SVC_MODE_TYPE_CURRENT);
         } catch (RemoteException e) {
             Log.e(TAG, "Failed to set mode!");
+            return null;
         }
     }
 

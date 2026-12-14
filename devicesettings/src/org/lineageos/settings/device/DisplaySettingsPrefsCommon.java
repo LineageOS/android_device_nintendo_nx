@@ -47,7 +47,7 @@ public class DisplaySettingsPrefsCommon {
 
     public static final float JOYCON_SENSE_MULTIPLIER = 100000f;
     public static final String JOYCON_SENSE_DEFAULT = "0.0003";
-    public static final float JOYCON_DEAD_MULTIPLIER = 1f;
+    public static final float JOYCON_DEAD_MULTIPLIER = 10f;
     public static final String JOYCON_DEAD_DEFAULT = "1";
 
     private PreferenceFragmentCompat fragment;
@@ -137,7 +137,7 @@ public class DisplaySettingsPrefsCommon {
         }
 
         Log.i(TAG, "Joycond current rsmouse value: " + String.valueOf(rsmouse));
-        rsmousePref.setChecked(analog);
+        rsmousePref.setChecked(rsmouse);
 
         rsmousePref.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             @Override
@@ -166,7 +166,8 @@ public class DisplaySettingsPrefsCommon {
                 SystemProperties.get(JOYCOND_SENSE_X_PROP, JOYCON_SENSE_DEFAULT));
 
         Log.i(TAG, "Joycond current sense (x) value: " + String.valueOf(mouseSense));
-        mouseSensePref.setDefaultValue((int)(JOYCON_SENSE_MULTIPLIER * mouseSense));
+        mouseSensePref.setPersistent(false);
+        mouseSensePref.setValue(Math.round(JOYCON_SENSE_MULTIPLIER * mouseSense));
         mouseSensePref.setUpdatesContinuously(true);
         mouseSensePref.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             @Override
@@ -193,12 +194,14 @@ public class DisplaySettingsPrefsCommon {
                 SystemProperties.get(JOYCOND_DEAD_X_PROP, JOYCON_DEAD_DEFAULT));
 
         Log.i(TAG, "Joycond current dead (x) value: " + String.valueOf(mouseDead));
-        mouseDeadPref.setDefaultValue((int)mouseDead);
+        mouseDeadPref.setPersistent(false);
+        mouseDeadPref.setSeekBarIncrement(1);
+        mouseDeadPref.setValue(Math.round(JOYCON_DEAD_MULTIPLIER * mouseDead));
         mouseDeadPref.setUpdatesContinuously(true);
         mouseDeadPref.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
             @Override
             public boolean onPreferenceChange(Preference preference, Object newValue) {
-                String dead = String.valueOf((Integer)newValue);
+                String dead = String.valueOf((Integer)newValue / JOYCON_DEAD_MULTIPLIER);
                 Log.i(TAG, "Setting Joycond dead value: " + dead);
                 SystemProperties.set(JOYCOND_DEAD_X_PROP, dead);
                 SystemProperties.set(JOYCOND_DEAD_Y_PROP, dead);

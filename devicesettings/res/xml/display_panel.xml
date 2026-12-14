@@ -21,16 +21,19 @@
 
     <PreferenceCategory
         android:key="customization_category"
+        android:order="0"
         android:title="@string/cust_category_title">
 
         <SwitchPreferenceCompat
             android:key="perf_mode"
             android:title="@string/perf_setting_title"
             android:summary="@string/perf_setting_summary" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
         android:key="joycon_category"
+        android:order="100"
         android:title="@string/joycon_category_title">
 
         <SwitchPreferenceCompat

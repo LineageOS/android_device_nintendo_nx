@@ -21,7 +21,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.hardware.display.DisplayManager;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.view.Display;
 import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.os.SystemProperties;
@@ -32,6 +36,7 @@ import android.view.WindowManagerPolicyConstants;
 import android.hardware.power.IPower;
 import android.hardware.power.Mode;
 
+import vendor.nvidia.hardware.graphics.display.V1_0.HwcSvcDisplayMode;
 import vendor.nvidia.hardware.graphics.display.V1_0.INvDisplay;
 
 public class DockService extends Service {
@@ -39,9 +44,50 @@ public class DockService extends Service {
     private static final String SUSTAINED_PERF_PROP = "ro.boot.oc";
 
     final private Receiver mReceiver = new Receiver();
+    private DisplayManager mDisplayManager;
     private INvDisplay mDisplayService;
     private IWindowManager mWindowManager;
     private IPower mPerfMgr;
+
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private Runnable mPendingDockSetup;
+
+    private final DisplayManager.DisplayListener mDisplayListener =
+            new DisplayManager.DisplayListener() {
+        @Override
+        public void onDisplayAdded(int displayId) {
+            if (displayId == Display.DEFAULT_DISPLAY) {
+                return;
+            }
+            if (mPendingDockSetup != null) {
+                mHandler.removeCallbacks(mPendingDockSetup);
+            }
+            mPendingDockSetup = () -> {
+                SharedPreferences sharedPrefs = getSharedPreferences(
+                        "org.lineageos.settings.device_preferences", Context.MODE_PRIVATE);
+                HwcSvcDisplayMode mode = DisplayUtils.setDisplayMode(1, mDisplayService, sharedPrefs);
+                DisplayUtils.applyDockedDisplayScaling(DockService.this, mode);
+            };
+            // give hwc and hotplug spam time to settle
+            mHandler.postDelayed(mPendingDockSetup, 1000);
+        }
+
+        @Override
+        public void onDisplayRemoved(int displayId) {
+            if (displayId == Display.DEFAULT_DISPLAY) {
+                return;
+            }
+            if (mPendingDockSetup != null) {
+                mHandler.removeCallbacks(mPendingDockSetup);
+                mPendingDockSetup = null;
+            }
+            DisplayUtils.clearDockedDisplayScaling();
+        }
+
+        @Override
+        public void onDisplayChanged(int displayId) {
+        }
+    };
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -60,6 +106,15 @@ public class DockService extends Service {
             mDisplayService = INvDisplay.getService(true /* retry */);
         } catch (RemoteException e) {
             throw new RuntimeException(e);
+        }
+
+        mDisplayManager = getSystemService(DisplayManager.class);
+        if (mDisplayManager != null) {
+            if (mDisplayManager.getDisplays().length <= 1) {
+                DisplayUtils.clearDockedDisplayScaling();
+            }
+            mDisplayManager.registerDisplayListener(
+                    mDisplayListener, new Handler(Looper.getMainLooper()));
         }
 
         mReceiver.init();
@@ -117,15 +172,7 @@ public class DockService extends Service {
 
             switch (action) {
                 case WindowManagerPolicyConstants.ACTION_HDMI_PLUGGED:
-                    if (mExternalDisplayConnected)
-                        DisplayUtils.setDisplayMode(1, mDisplayService,
-                            sharedPrefs);
-                    else
-                        DisplayUtils.setDisplayMode(0, mDisplayService,
-                            sharedPrefs);
-
                     mExternalDisplayConnected = connected;
-
                     updatePowerState(context, mExternalDisplayConnected);
 
                 case Intent.ACTION_SCREEN_ON:
@@ -135,14 +182,13 @@ public class DockService extends Service {
                             sharedPrefs.getBoolean("disable_internal_on_external_connected",
                                     false)));
 
-                    // Unlock device automatically if docked and reset res otherwise to
-                    // work around broken HWC rotation
+                    // Unlock device automatically if docked
                     try {
                         if (mExternalDisplayConnected) {
                             mWindowManager.dismissKeyguard(null, null);
                         }
                     } catch (Exception ex) {
-                        Log.w(TAG, "Failed to dismiss keyguard and reset resolution");
+                        Log.w(TAG, "Failed to dismiss keyguard");
                     }
 
                     break;

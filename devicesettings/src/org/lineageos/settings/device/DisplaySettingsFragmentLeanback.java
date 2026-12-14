@@ -130,6 +130,11 @@ public class DisplaySettingsFragmentLeanback extends LeanbackSettingsFragmentCom
             super.onResume();
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
             prefs.registerOnSharedPreferenceChangeListener(this);
+            SeekBarPreference brightPref = findPreference("bright_pref");
+            if (brightPref != null) {
+                brightPref.setValue(DisplayUtils.getPanelBrightness(
+                        getActivity().getContentResolver()));
+            }
         }
 
         @Override
@@ -264,11 +269,15 @@ public class DisplaySettingsFragmentLeanback extends LeanbackSettingsFragmentCom
 
         private void createBrightSettings() {
             SeekBarPreference brightPref = findPreference("bright_pref");
+            if (brightPref == null) {
+                return;
+            }
             int current = DisplayUtils.getPanelBrightness(getActivity().getContentResolver());
 
+            brightPref.setPersistent(false);
             brightPref.setUpdatesContinuously(true);
             brightPref.setShowSeekBarValue(false);
-            brightPref.setDefaultValue(current);
+            brightPref.setValue(current);
             brightPref.setOnPreferenceChangeListener(
                     new Preference.OnPreferenceChangeListener() {
                         @Override

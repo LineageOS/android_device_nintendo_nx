@@ -37,6 +37,28 @@
         <item>0x75</item> <!-- DCS_SM_COLOR_MODE_NIGHT3 -->
     </string-array>
 
+    <string-array name="ext_mode_type_entries">
+        <item>Max</item>
+        <item>Max 50Hz</item>
+        <item>Max 60Hz</item>
+        <item>Max 23.976Hz</item>
+        <item>Max 59.94Hz</item>
+        <item>Max 1080p 60Hz</item>
+        <item>Max 1080p 60Hz (RGB)</item>
+        <item>Safe</item>
+    </string-array>
+
+    <string-array name="ext_mode_type_values">
+        <item>1</item> <!-- HWC_SVC_MODE_TYPE_MAX -->
+        <item>2</item> <!-- HWC_SVC_MODE_TYPE_MAX_50HZ -->
+        <item>3</item> <!-- HWC_SVC_MODE_TYPE_MAX_60HZ -->
+        <item>4</item> <!-- HWC_SVC_MODE_TYPE_MAX_23_976HZ -->
+        <item>5</item> <!-- HWC_SVC_MODE_TYPE_MAX_59_94HZ -->
+        <item>6</item> <!-- HWC_SVC_MODE_TYPE_MAX_1080P_60HZ -->
+        <item>7</item> <!-- HWC_SVC_MODE_TYPE_MAX_1080P_60HZ_RGB -->
+        <item>10</item> <!-- HWC_SVC_MODE_TYPE_SAFE -->
+    </string-array>
+
     <string-array name="keys_map">
         <item>B</item>
         <item>A</item>

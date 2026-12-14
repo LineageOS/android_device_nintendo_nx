@@ -48,6 +48,7 @@ import vendor.nvidia.hardware.graphics.display.V1_0.INvDisplay;
 public class DisplayUtils {
     private static final String TAG = DisplayUtils.class.getSimpleName();
     public static final String POWER_UPDATE_INTENT = "com.lineage.devicesettings.UPDATE_POWER";
+    public static final String DEFAULT_EXT_MODE_TYPE_KEY = "default_ext_mode_type";
     public static final String PANEL_BRIGHTNESS_SYSFS =
             "/sys/class/backlight/backlight/brightness";
     public static final String PANEL_MODE_SYSFS =
@@ -139,8 +140,14 @@ public class DisplayUtils {
             if (display > 0) {
                 String displayUid = String.valueOf(DisplayUtils.makeDisplayLabel(
                             displayService.edidGetInfo(display), display).hashCode());
-                HwcSvcDisplayMode defMode = displayService.getMode(display,
-                                    HwcSvcModeType.HWC_SVC_MODE_TYPE_MAX_1080P_60HZ);
+                int defModeType = HwcSvcModeType.HWC_SVC_MODE_TYPE_MAX_1080P_60HZ;
+                try {
+                    defModeType = Integer.parseInt(sharedPrefs.getString(
+                            DEFAULT_EXT_MODE_TYPE_KEY, String.valueOf(defModeType)));
+                } catch (NumberFormatException e) {
+                    Log.w(TAG, "Invalid default external mode type, falling back to 1080p60", e);
+                }
+                HwcSvcDisplayMode defMode = displayService.getMode(display, defModeType);
 
                 String modeString = sharedPrefs.getString(("mode_" + displayUid),
                                                         String.valueOf(defMode.index));

@@ -117,11 +117,7 @@ public class DisplaySettingsFragmentLeanback extends LeanbackSettingsFragmentCom
 
             commonPrefs.createPerfSettings();
             createBrightSettings();
-
-            if (!sku.equals("vali")) {
-                commonPrefs.createDisplaySettings(preferenceScreen);
-            }
-
+            commonPrefs.createDisplaySettings(preferenceScreen);
             commonPrefs.createJoyConSettings(preferenceScreen);
         }
 

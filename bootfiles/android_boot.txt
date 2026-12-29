@@ -395,12 +395,16 @@ if test ${t210b01} = 1 -a -n "${pmic_type}" -a ${pmic_type} = 1; then
 	fdt set /dvfs nvidia,gpu-max-volt-mv <0x3B6>
 fi
 
-# Disable Wake up from RTC.
+# Disable Wake up from RTC, Wi-Fi.
 if test ${alarms_disable} = 1; then
 	echoe Wakeup Alarms disabled
 	fdt set /rtc nvidia,pmc-wakeup <0>
 	fdt set /pcie@1003000 nvidia,wake-gpio <0>
 	fdt set /brcmfmac@0 nvidia,pmc-wakeup <0>
+	# for d3cold
+	fdt get value gpio_phandle /gpio@6000d000 phandle
+	fdt set /regulators/regulator@0xd status disabled
+	fdt set /pcie@1003000/pci@2,0 nvidia,plat-gpios <${gpio_phandle} 0x39 0>
 fi
 
 

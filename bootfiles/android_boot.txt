@@ -97,25 +97,25 @@ echo WF MAC: ${device_wifi_mac}
 # Set MMC device.
 setenv mmcnum 1
 if test ${emmc} = 1; then
-    echoe emmc enabled
-    setenv mmcnum 0
+	echoe emmc enabled
+	setenv mmcnum 0
 fi
 mmc dev ${mmcnum}
 
 # Load Kernel.
 if gpio input 190 && test ${recovery} = "0"; then
-    # Normal Kernel.
-    if part start mmc ${mmcnum} boot boot_start; then echo Boot partition found
-    else echoe Boot partition not found!; echoe Rebooting in 10s..; sleep 10; reset; fi
-    part size mmc ${mmcnum} boot boot_size
+	# Normal Kernel.
+	if part start mmc ${mmcnum} boot boot_start; then echo Boot partition found
+	else echoe Boot partition not found!; echoe Rebooting in 10s..; sleep 10; reset; fi
+	part size mmc ${mmcnum} boot boot_size
 else
-    # Recovery.
-    if part start mmc ${mmcnum} recovery boot_start; then echo Recovery partition found
-    else echoe Recovery partition not found!; echoe Rebooting in 10s..; sleep 10; reset; fi
-    part size mmc ${mmcnum} recovery boot_size
+	# Recovery.
+	if part start mmc ${mmcnum} recovery boot_start; then echo Recovery partition found
+	else echoe Recovery partition not found!; echoe Rebooting in 10s..; sleep 10; reset; fi
+	part size mmc ${mmcnum} recovery boot_size
 
-    echo Applying WAR: USB3 required for recovery
-    setenv usb3_enable 1
+	echo Applying WAR: USB3 required for recovery
+	setenv usb3_enable 1
 fi
 mmc read ${kernload} ${boot_start} ${boot_size};
 
@@ -290,9 +290,9 @@ if test -n "${DHANDLE}" -a ${sku} != 3; then echo Setting Display panel; fdt set
 setenv tegra_fbsize 0x800000
 # Increase fbmem-size for 1080p displays. Keep in sync with the panel handles above.
 if test ${display_id} = 10e1; then
-    echoe 1080p display detected, increasing fbmem size
-    fdt set /host1x@50000000/dc@54200000 nvidia,fbmem-size <33554432>
-    setenv tegra_fbsize 0x2000000
+	echoe 1080p display detected, increasing fbmem size
+	fdt set /host1x@50000000/dc@54200000 nvidia,fbmem-size <33554432>
+	setenv tegra_fbsize 0x2000000
 fi
 
 # Disable USB3.
@@ -397,10 +397,10 @@ fi
 
 # Disable Wake up from RTC.
 if test ${alarms_disable} = 1; then
-    echoe Wakeup Alarms disabled
-    fdt set /rtc nvidia,pmc-wakeup <0>
-    fdt set /pcie@1003000 nvidia,wake-gpio <0>
-    fdt set /brcmfmac@0 nvidia,pmc-wakeup <0>
+	echoe Wakeup Alarms disabled
+	fdt set /rtc nvidia,pmc-wakeup <0>
+	fdt set /pcie@1003000 nvidia,wake-gpio <0>
+	fdt set /brcmfmac@0 nvidia,pmc-wakeup <0>
 fi
 
 
@@ -409,18 +409,18 @@ if test -n ${device_serial_restricted};   then fdt set / serial-number ${device_
 
 # Load mac address info file from sd
 if fatload mmc 1:1 ${enviraddr} switchroot/joycon_mac.ini; then
-    if ini "joycon_00" ${enviraddr}; then echo Found Joycon Pairing Info; else echoe Malformed joycon_mac.ini!; fi
-    if test -n "${host}" -a "${host}" = "00:00:00:00:00:00"; then ini "joycon_01" ${enviraddr}; fi
+	if ini "joycon_00" ${enviraddr}; then echo Found Joycon Pairing Info; else echoe Malformed joycon_mac.ini!; fi
+	if test -n "${host}" -a "${host}" = "00:00:00:00:00:00"; then ini "joycon_01" ${enviraddr}; fi
 fi
 
 # Set BT mac.
 if test ! -n "${bt_mac}"; then
-    if test -n "${host}" -a "${host}" != "00:00:00:00:00:00"; then setenv bt_mac ${host}; else setenv bt_mac ${device_bt_mac}; fi;
+	if test -n "${host}" -a "${host}" != "00:00:00:00:00:00"; then setenv bt_mac ${host}; else setenv bt_mac ${device_bt_mac}; fi;
 fi
 
 # Set Wi-Fi mac. Use BT MAC with FF as the last byte.
 if test ! -n "${wifi_mac}"; then
-    if test -n "${host}" -a "${host}" != "00:00:00:00:00:00"; then setexpr wifi_mac sub "\:..$" ":FF" ${host}; else setenv wifi_mac ${device_wifi_mac}; fi;
+	if test -n "${host}" -a "${host}" != "00:00:00:00:00:00"; then setexpr wifi_mac sub "\:..$" ":FF" ${host}; else setenv wifi_mac ${device_wifi_mac}; fi;
 fi
 
 echo CAL0 BT MAC: ${bt_mac}

@@ -22,6 +22,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 # HWC
 PRODUCT_PROPERTY_OVERRIDES += \
+    persist.vendor.sys.sf.vrr=1 \
     persist.vendor.tegra.stb.mode=0
 
 # Low RAM tunables

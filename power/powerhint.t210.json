@@ -124,7 +124,7 @@
             "PowerHint": "INTERACTION",
             "Node": "CPUMinFreq",
             "Duration": 1000,
-            "Value": "1326000"
+            "Value": "1428000"
         },
         {
             "PowerHint": "INTERACTION",
@@ -171,13 +171,13 @@
         {
             "PowerHint": "LAUNCH",
             "Node": "CPUMinFreq",
-            "Duration": 5000,
-            "Value": "1428000"
+            "Duration": 3000,
+            "Value": "1581000"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "GPUMinFreq",
-            "Duration": 5000,
+            "Duration": 3000,
             "Value": "307200000"
         },
         {

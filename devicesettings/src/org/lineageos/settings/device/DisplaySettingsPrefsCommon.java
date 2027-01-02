@@ -397,6 +397,8 @@ public class DisplaySettingsPrefsCommon {
                             return true;
                         }
                     });
+
+            category.addPreference(panelColorPref);
         }
     }
 
